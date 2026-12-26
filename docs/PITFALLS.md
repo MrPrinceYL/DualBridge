@@ -180,7 +180,7 @@ Fix in v3.1.7 (tested on the whole checklist, 2026-12-23):
   interrupt-channel `li ...,0x41` sites. Patching 10 sites (control channel too) overflowed:
   `FUN_A97C4` ignores the buffer size. The old `wip/netemu-ne5` branch is dead because of this.
 - A buffer requested late (at BT setup) while BT RX already runs → overflow of the old buffer.
-- **ds4k (DualShock 4, experimental, never run on a DS4):** third payload,
+- **ds4k (DualShock 4; written blind, confirmed working on a DS4 by the user 2026-12-26):** third payload,
   loaded by the plugin after ds5p (ds5p finds ds5k's ctx through the vtable;
   ds4k first would make ds5p skip its attach hook). It chains: non-DS4 devices
   go to ds5k's OPDs unchanged, so the DualSense path is untouched (ds5k.bin,
@@ -193,7 +193,7 @@ Fix in v3.1.7 (tested on the whole checklist, 2026-12-23):
   ds4p's handover or ioctl 6): orange pulse, PS button (USB byte 7 bit 0) →
   ds5p's `wake` (generic). Code is close to `DS4K_CTX_OFF` (0x17A8 of 0x1800).
   The kernel's own DS4 v1 USB keepalive (output 0x14, FUN_D889C, +0x2A0) stays.
-- **ds4p (DS4 USB pairing, experimental, never run on a DS4; DualSense Edge
+- **ds4p (DS4 USB pairing, confirmed on a DS4 2026-12-26; DualSense Edge
   pairing):** loaded last,
   only if ds5p installed its pairing patches. It checks that the six sites
   (MATCH_B, GETID, SETID, DONE, REGISTER, PAIRED) branch into ds5p's code and
@@ -260,7 +260,7 @@ Fix in v3.1.7 (tested on the whole checklist, 2026-12-23):
   `nexvmc.bin`, `ds5vmc.bin` from the plugin). On 2026-12-24 it moved to its own
   project PS3-PS2NetEMU-MCSlots (`E:\PS3-PS2NetEMU-MCSlots`) without functional
   change; nex.bin stayed byte-identical. The USB headset (patch H, never released)
-  moved to PS3-Headset-Output (`E:\PS3-Headset-Output`). Both patch the same
+  moved to HeadsetRGB (`E:\PS3-Headset-Output`). Both patch the same
   emulator on top of this patch and chain the page-1 vtable slots and the text
   call `0x270CE4`:
   - MC Slots: code `0x2E0000..0x2F0000`, pointer `0x31753F0`, ids `0x40..0x5F`,
@@ -285,9 +285,9 @@ Fix in v3.1.7 (tested on the whole checklist, 2026-12-23):
 
 ## 5a. Shared PS2 emulator chain (netemu_chain.py)
 
-Three projects patch the same PS2 emulator: PS3-Dualsense (controllers),
-PS3-PS2NetEMU-MCSlots ("Assign Slots"), PS3-Headset-Output (headset). Since
-PS3-Dualsense v3.1.10, MC Slots v1.1.0 and Headset v1.1.0 they can be
+Three projects patch the same PS2 emulator: DualBridge (controllers),
+PS3-PS2NetEMU-MCSlots ("Assign Slots"), HeadsetRGB (headset). Since
+DualBridge v3.1.10, MC Slots v1.1.0 and Headset v1.1.0 they can be
 installed, updated and removed in any order. This section is the same in
 all three projects' PITFALLS.md: change it in all three together.
 
@@ -308,13 +308,13 @@ all three projects' PITFALLS.md: change it in all three together.
   A real change needs a new layout number that older code refuses cleanly
   (it then says "a patch this does not know").
 - Owners. Zero tail of the text segment `0x2900AC..0x2FF940` (nothing refers
-  to it; PS3-Dualsense uses `0x2D0000..0x2E0000` since v3.2.0):
+  to it; DualBridge uses `0x2D0000..0x2E0000` since v3.2.0):
 
   | Project | Space | .bss pointer | Menu ids | Other hooks |
   |---|---|---|---|---|
   | PS3-PS2NetEMU-MCSlots | `0x2E0000..0x2F0000` | `0x31753F0` | `0x40..0x5F` | none |
-  | PS3-Headset-Output | `0x2F0000..0x2FF940` | `0x31753F8` | `0x60..0x6B` | `0x5ED58` (driver) |
-  | PS3-Dualsense | `0x2D0000..0x2E0000` (nex, from v3.2.0; not a link) | `0x3175400..0x3175478` (nex) | none | its own sites, never the ones above |
+  | HeadsetRGB | `0x2F0000..0x2FF940` | `0x31753F8` | `0x60..0x6B` | `0x5ED58` (driver) |
+  | DualBridge | `0x2D0000..0x2E0000` (nex, from v3.2.0; not a link) | `0x3175400..0x3175478` (nex) | none | its own sites, never the ones above |
 
   A new link takes a free 64 KiB in `0x2A0000..0x2D0000`, a free .bss word,
   a free id range from `0x40` up, its own magic `XXNE` and an entry in
@@ -330,18 +330,18 @@ all three projects' PITFALLS.md: change it in all three together.
   patch entry (id from `0x40`) with a higher id. So: "Headset Volume",
   "Assign Slots", "Controller Settings". The v1.0.0 links insert right
   before "Controller Settings" (order = chain order, top first).
-- PS3-Dualsense's installer builds from its backup of the original emulator
+- DualBridge's installer builds from its backup of the original emulator
   and then takes the links over from the emulator on the PS3
   (`transplant`: their spaces and the hook words, after checking the whole
   chain); its `--restore` takes out only its own patch. A chain it cannot
-  check (PS3-Dualsense v3.1.8's own "Assign Slots", OPDs at `0x290Cxx`) is
+  check (DualBridge v3.1.8's own "Assign Slots", OPDs at `0x290Cxx`) is
   dropped with a note. The other installers refuse that emulator.
 - Versions on a PS3 that do not match:
 
   | Installed | Behaviour |
   |---|---|
-  | PS3-Dualsense v3.1.9 | its installer builds from the original and drops MC Slots and Headset: install them again afterwards, or update it |
-  | PS3-Dualsense v3.1.8 or older | has its own "Assign Slots" (patch M): the MC Slots and Headset installers refuse until it is updated |
+  | DualBridge v3.1.9 | its installer builds from the original and drops MC Slots and Headset: install them again afterwards, or update it |
+  | DualBridge v3.1.8 or older | has its own "Assign Slots" (patch M): the MC Slots and Headset installers refuse until it is updated |
   | MC Slots or Headset v1.0.0 | same header: the new installers keep, update and remove them at any position. Their own old installers only work while they are on top (installed last), and the menu order is the chain order until both are v1.1.0 |
 
 - Offline test before every release that touches this (decrypted original
@@ -349,9 +349,9 @@ all three projects' PITFALLS.md: change it in all three together.
   `E:\PS3-fw\evil`, never committed): all 6
   install orders, removal of each link at every position back to
   byte-identical, update in the middle equal to a fresh install on top,
-  PS3-Dualsense reinstall and `--restore` keeping the links, v1.0.0 blobs in
+  DualBridge reinstall and `--restore` keeping the links, v1.0.0 blobs in
   the chain, the old v3.1.8 patch refused; then one signed run of the three
-  installers in a new order (`--in/--out`, PS3-Dualsense `--live`).
+  installers in a new order (`--in/--out`, DualBridge `--live`).
 
 ## 6. Plugin (VSH sprx)
 
@@ -381,6 +381,12 @@ all three projects' PITFALLS.md: change it in all three together.
   first state is never logged: log it explicitly when it matters).
 
 ## 8. History of user-visible breakage (most recent first)
+
+- 2026-12-26: renamed to DualBridge (GitHub `MrPrinceYL/DualBridge`; the old
+  `PS3-Dualsense` URLs redirect). Only texts changed: the plugin folder
+  `ds45pad`, file names and the console paths stay, so existing installs and
+  pairings keep working. The user confirmed the DualShock 4 works (no longer
+  experimental). PS3-Headset-Output was renamed to HeadsetRGB the same day.
 
 - v3.2.0 (2026-12-24): DualShock 4 support (ds4k, ds4p), experimental and blind:
   the user has no DS4. Only the DualSense path was tested. PS2 emulator: nex

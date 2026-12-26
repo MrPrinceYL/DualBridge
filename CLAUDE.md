@@ -1,7 +1,9 @@
 # CLAUDE.md
 
-Fork of `domyno6773/DualSense-PS3` (DS45Pad): VSH plugin for PS3 CFW/HEN that
-adds DualSense / DualSense Edge / DS4 support. Goal of this fork: the DualSense
+DualBridge (GitHub `MrPrinceYL/DualBridge`, until 2026-12-26 `PS3-Dualsense`;
+local folder and file names such as `ds45pad` keep the old names). Fork of
+`domyno6773/DualSense-PS3` (DS45Pad): VSH plugin for PS3 CFW/HEN that adds
+DualSense / DualSense Edge / DS4 support. Goal: every one of them
 behaves 1:1 like a DualShock 3 (one controller, port 1, PS button, motion,
 rumble, USB pairing). Priorities and findings: `docs/ROADMAP.md`.
 
@@ -18,7 +20,7 @@ the checklist, and a full revert if the test fails. Add every new pitfall there.
 - Reply to the user in German, short. Code, commits, docs in this file: English;
   `docs/ROADMAP.md` is German.
 - Test every change on the console before pushing. Push to `origin`
-  (`MrPrinceYL/PS3-Dualsense`), never to `upstream` (`domyno6773/DualSense-PS3`).
+  (`MrPrinceYL/DualBridge`), never to `upstream` (`domyno6773/DualSense-PS3`).
 - Never commit `sdk/`, `re/`, `*.7z` or keys (git-ignored). The Sony SDK is
   proprietary.
 - Do not run the SDK's executables yourself: the user runs the build command
@@ -62,7 +64,7 @@ wsl.exe -d Ubuntu -u root -- bash -lc "export PS3DEV=/usr/local/ps3dev; cd /mnt/
 Same for `ds5p.bin` (USB pairing, attach hook, cable handover, charge-only and
 wake; needs ds5k). Each payload is 8 KB (7 pad slots in ds5k, ds4k and nex: the PS3 maximum), code must stay below its ctx offset
 (ds5p: below the template, ds4k: below `DS4K_CTX_OFF`) (`-Os` crashes this GCC).
-`ds4k.bin` (DualShock 4, experimental, untested on a DS4) loads after ds5p, on
+`ds4k.bin` (DualShock 4, tested on a DS4 by the user 2026-12-26) loads after ds5p, on
 top of ds5k's vtable hooks, and passes every other device on to ds5k. `ds4p.bin`
 (DS4 and DualSense Edge USB pairing) loads last, over ds5p's six
 pairing-manager branches: it answers for the DualSense as ds5p did, pairs the
@@ -104,8 +106,8 @@ is only included for old SDKs. `tests/` is stale (references removed symbols).
   emulator: never use their space or hooks (PITFALLS 5 and 5a). This
   project stays controllers only. `make_ps2_netemu.py` builds from the
   original and takes their patches over from the emulator on the PS3.
-- The three PS2 emulator patches (PS3-Dualsense, PS3-PS2NetEMU-MCSlots,
-  PS3-Headset-Output) share `ps2_netemu/netemu_chain.py`, byte-identical in
+- The three PS2 emulator patches (DualBridge, PS3-PS2NetEMU-MCSlots,
+  HeadsetRGB) share `ps2_netemu/netemu_chain.py`, byte-identical in
   all three repos: install, update and remove in any order. Change it only
   in all three together and keep every project working with the others'
   released versions (version table and rules: PITFALLS, "Shared PS2 emulator

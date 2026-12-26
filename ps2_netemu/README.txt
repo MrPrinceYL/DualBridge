@@ -1,14 +1,14 @@
-DualSense in PS2 games - installer for the PS2 emulator (ps2_netemu)
-====================================================================
+DualBridge in PS2 games - installer for the PS2 emulator (ps2_netemu)
+=====================================================================
 
-PS2 games run in the PS3's own PS2 emulator (ps2_netemu), where the DS45Pad
+PS2 games run in the PS3's own PS2 emulator (ps2_netemu), where the DualBridge
 plugin does not run. This installer patches the emulator on your PS3 so it
-accepts the DualSense, the DualSense Edge and the DualShock 4 (experimental,
-untested on a real DS4), and they behave as in the XMB: Bluetooth, PS button,
-USB, pairing over the cable, cable handover, charge-only, rumble, LEDs,
-battery level in the PS menu, motion and pressure. Up to 7 controllers.
+accepts the DualSense, the DualSense Edge and the DualShock 4, and they
+behave as in the XMB: Bluetooth, PS button, USB, pairing over the cable,
+switching to the cable while playing, charge-only, rumble, LEDs, battery
+level in the PS menu, motion and pressure. Up to 7 controllers in any mix.
 "Assign Slots" (swap memory cards in the PS menu) and game sound in a USB
-headset are separate projects (PS3-PS2NetEMU-MCSlots, PS3-Headset-Output)
+headset are separate projects (PS3-PS2NetEMU-MCSlots, HeadsetRGB)
 that patch the same emulator (see TOGETHER WITH OTHER PS2 EMULATOR PATCHES).
 
 The installer takes the emulator from your PS3, backs it up there, patches
@@ -20,7 +20,7 @@ Evilnat 4.93). On any other firmware it stops without changing anything.
 
 REQUIREMENTS
 ------------
-- DS45Pad installed and working (main README, step "Installation"), the
+- DualBridge installed and working (main README, step "Installation"), the
   controller paired once by USB cable (in the XMB or in a PS2 game).
 - webMAN MOD on the PS3 (its FTP server is on by default).
 - A Windows PC in the same network as the PS3, with internet access.
@@ -45,12 +45,12 @@ INSTALLATION
 5. Start a PS2 game and press the PS button on the controller.
 
 No reboot is needed. Run the installer again after a firmware update and
-after every DS45Pad update (it always builds from the original emulator).
+after every DualBridge update (it always builds from the original emulator).
 
 
 UNINSTALL
 ---------
-Double-click  restore_ps2_netemu.bat  : it takes the DualSense patch out
+Double-click  restore_ps2_netemu.bat  : it takes the DualBridge patch out
 again (built from the backup of the original emulator on the PS3,
 /dev_hdd0/plugins/ds45pad/ps2_netemu_ORIGINAL.self); the other PS2 emulator
 patches stay.
@@ -58,16 +58,15 @@ patches stay.
 
 TOGETHER WITH OTHER PS2 EMULATOR PATCHES
 ----------------------------------------
-The three PS2 emulator patches (PS3-Dualsense: DualSense,
-PS3-PS2NetEMU-MCSlots: "Assign Slots", PS3-Headset-Output: headset) work in
+The three PS2 emulator patches (DualBridge: controllers,
+PS3-PS2NetEMU-MCSlots: "Assign Slots", HeadsetRGB: headset) work in
 any combination and in any order. Each installer keeps the other patches,
 and each patch can be updated or removed on its own. The PS menu always
 shows "Headset Volume", "Assign Slots", "Controller Settings".
 
-Use the latest release of each patch: they are kept compatible with each
-other. If an installer refuses, or another patch is gone after installing,
-one of them is an old release from before the patches could be combined:
-update it to its latest release and run its installer again.
+Use the latest release of each patch. If an installer refuses, or another
+patch is gone after installing, update all of them to their latest release
+and run their installers again.
 
 
 TROUBLESHOOTING
@@ -78,7 +77,7 @@ TROUBLESHOOTING
                               webMAN MOD not running.
 "not an unpatched emulator of a Cobra firmware 4.84 to 4.93 CEX"
                               Other firmware: not supported, nothing changed.
-DualSense does not connect    Plug it in once by USB (XMB or PS2 game),
+Controller does not connect   Plug it in once by USB (XMB or PS2 game),
 in the PS2 game               unplug it, press PS.
 
 

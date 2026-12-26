@@ -1,73 +1,62 @@
-# PS3 DualSense: a DualShock 3 experience for the PS5 DualSense and the PS4 DualShock 4 (experimental)
+<div align="center">
 
-[![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
-[![Platform](https://img.shields.io/badge/Platform-PS3_CFW_(Cobra)-orange.svg)]()
-[![Firmware](https://img.shields.io/badge/Kernel-4.84--4.93_CEX-informational.svg)]()
-[![Status](https://img.shields.io/badge/Status-Working_on_hardware-brightgreen.svg)]()
-[![Release](https://img.shields.io/github/v/release/MrPrinceYL/PS3-Dualsense)](https://github.com/MrPrinceYL/PS3-Dualsense/releases/latest)
+<img src="docs/images/dualbridge.jpg" alt="DualBridge" width="640">
 
-A PS3 plugin that makes the **PlayStation 5 DualSense (& PlayStation 4 DualShock)** behave like a
-**DualShock 3**: one controller, port 1, PS button, motion, rumble, battery
-level, pairing and charging over the USB cable, in the XMB, in PS3 games and
-in PS2 games. No virtual pad, no "reassign to port 7", no button
-combinations. The DualSense Edge works the same way, and the **DualShock 4**
-is supported as well (experimental, see below). Up to 7 controllers at once,
-in any mix with DualShock 3s.
+**PS5 DualSense and PS4 DualShock 4 controllers on the PS3, working like a DualShock 3.**
 
-Fork of [domyno6773/DualSense-PS3](https://github.com/domyno6773/DualSense-PS3)
-(DS45Pad). The upstream virtual-pad modes are still there; this fork adds a
-**native mode** in which the PS3's own HID gamepad driver handles the
-DualSense, patched at run time by two small kernel payloads.
+[![Release](https://img.shields.io/github/v/release/MrPrinceYL/DualBridge?color=2FAF36)](https://github.com/MrPrinceYL/DualBridge/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/MrPrinceYL/DualBridge/total?color=2FAF36)](https://github.com/MrPrinceYL/DualBridge/releases)
+[![Platform](https://img.shields.io/badge/Platform-PS3_CFW_(Cobra)-orange.svg)](#installation)
+[![Firmware](https://img.shields.io/badge/Firmware-4.84--4.93_CEX-informational.svg)](#installation)
+[![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg)](LICENSE)
 
-> [!CAUTION]
-> The native mode patches the LV2 kernel. Tested on **one** console:
-> CECH-2004B, **4.84 Rebug REX (CEX kernel), Cobra 8.1**, webMAN MOD. For
-> **4.93 CEX** every kernel address was checked against the firmware file on a
-> PC, but nobody has run it there yet. On a kernel with other addresses (such
-> as DEX) the payloads do nothing. Use at your own risk and keep a recovery USB stick ready (below).
+[What works](#what-works) · [Installation](#installation) · [PS2 games](#step-6-optional-ps2-games) · [How it works](#how-it-works)
+
+</div>
 
 ---
 
-## What works (native mode)
+DualBridge is a PS3 plugin that lets the **DualSense**, the **DualSense Edge**
+and the **DualShock 4** work natively on the PS3, with everything a DualShock 3
+does: PS button, motion, rumble, battery level, pairing and charging over the
+USB cable. In the XMB, in PS3 games and in PS2 games. Connect up to
+**7 controllers at once**, in any mix.
 
-| DualShock 3 behaviour | DualSense in this fork |
+> [!CAUTION]
+> DualBridge patches the PS3 kernel in memory while it runs. Tested on
+> CECH-2004B, **4.84 Rebug REX (CEX kernel), Cobra 8.1**, webMAN MOD. For
+> **4.93 CEX** every kernel address was checked against the firmware file on a
+> PC, but nobody has run it there yet. On another kernel (such as DEX) it does
+> nothing. Use at your own risk and keep a [recovery USB stick](#if-the-ps3-no-longer-starts-recovery) ready.
+
+---
+
+## What works
+
+| Feature | |
 |---|---|
-| One controller, the system assigns port 1, 2, … | Yes, the system's own pad driver, no second pad |
+| The console sees a normal controller and gives it the next free port | Yes |
 | PS button: XMB, in-game menu, wake the console from standby | Yes |
-| Pair by plugging in the USB cable | Yes, no Bluetooth scan in the settings |
-| Plug the cable in while playing: switch to USB, **keep the port** | Yes, the USB pad takes over the BT pad's registration, input runs over USB |
-| Cable in while off: charge only, PS button connects | Yes, lightbar pulses orange while charging |
+| Pair by plugging in the USB cable, no Bluetooth search | Yes |
+| Plug the cable in while playing: the controller keeps its port and switches to USB | Yes |
+| Cable in while the console is off: charging only, the PS button switches it on | Yes, the lightbar pulses orange while charging |
 | PS menu: battery level, Turn Off the Controller, Controller Settings | Yes, over Bluetooth and USB |
-| Rumble, Sixaxis motion, pressure-style triggers | Yes |
-| Player number on the controller | Player LEDs plus a lightbar colour per port (port 1 = blue) |
-| Up to 7 controllers at once | Yes, in any mix of DualShock 3, DualShock 4, DualSense and DualSense Edge, in the XMB, PS3 games and PS2 games |
-| PS2 emulator (`ps2_netemu`, PS2 games): Bluetooth, PS button, USB | Yes, after a one-click patch of the emulator (below): same behaviour as in the XMB (pairing, cable handover, charge-only, rumble, LEDs, battery, motion, pressure) |
-| Other PS2 emulator patches ([PS3-PS2NetEMU-MCSlots](https://github.com/MrPrinceYL/PS3-PS2NetEMU-MCSlots), [PS3-Headset-Output](https://github.com/MrPrinceYL/PS3-Headset-Output)) | Work together with it, in any order of installation; each one can be updated or removed on its own |
-
-Supported: DualSense (`054c:0ce6`) and DualSense Edge (`054c:0df2`). The
-Edge behaves exactly like the DualSense, pairing by cable included (it is
-registered as a DualSense); its back buttons and Fn buttons have no DS3
-counterpart and are not mapped.
-
-**DualShock 4 (`054c:05c4`, `054c:09cc`), experimental:** built from the
-Linux driver and the DS4's own Bluetooth record, but never run on a real DS4
-(the author has none). It gets everything the DualSense gets, in the XMB, PS3
-games and PS2 games: PS button, rumble, Sixaxis motion, pressure-style
-triggers, battery level, the full PS menu, pairing by cable, cable handover,
-charge-only mode and wake. The DS4 has no player LEDs: its lightbar shows the
-port in the same colours as the DualSense (dimmed). Reports are welcome in
-the issues.
-
-Each controller stays on the system's own driver and gets its own port, so
-all of them can be mixed freely. A controller paired in the XMB works in PS2
-games and the other way round.
+| Rumble, Sixaxis motion, pressure-sensitive buttons | Yes |
+| Player number on the controller | Player LEDs and a lightbar colour per player (player 1 = blue) |
+| Up to 7 controllers at once | Yes, any mix of DualShock 3, DualShock 4, DualSense and DualSense Edge |
+| PS2 games | Yes, after a one-click patch of the PS2 emulator (below), with all of the above |
 
 | Controller | XMB, PS3 games | PS2 games | Pair by cable |
 |---|---|---|---|
-| DualShock 3 | System driver (unchanged) | System driver (unchanged) | Yes (system) |
 | DualSense | Yes | Yes | Yes |
 | DualSense Edge | Yes | Yes | Yes |
-| DualShock 4 | Experimental | Experimental | Experimental |
+| DualShock 4 (both models) | Yes | Yes | Yes |
+| DualShock 3 | Yes (unchanged) | Yes (unchanged) | Yes (unchanged) |
+
+The DualSense Edge works exactly like the DualSense; its back buttons and Fn
+buttons have no DualShock 3 counterpart and are not used. The DualShock 4 has
+no player LEDs: its lightbar shows the player colour. A controller paired in
+the XMB also works in PS2 games, and the other way round.
 
 ---
 
@@ -79,10 +68,12 @@ You need:
   **Cobra** and **webMAN MOD**
   installed. webMAN MOD runs an FTP server, which is used to copy the files.
 - A Windows PC in the same network as the PS3 (cable or Wi-Fi).
-- The download: `ds45pad_v<version>.zip` from the
-  [Releases](https://github.com/MrPrinceYL/PS3-Dualsense/releases) page,
+- The zip of the [latest release](https://github.com/MrPrinceYL/DualBridge/releases/latest),
   unpacked (right-click > Extract All).
-- A USB cable for the DualSense (USB-C to USB-A).
+- A USB cable for the controller (DualSense: USB-C, DualShock 4: Micro-USB).
+
+The plugin's folder on the PS3 is called `ds45pad` (the name of the project
+DualBridge started from); keep that name.
 
 ### Step 1: find the PS3's IP address
 
@@ -126,7 +117,7 @@ would replace your other plugins.
 ### Step 5: restart and pair
 
 1. Restart the PS3.
-2. Connect the DualSense to the PS3 with the USB cable and press the PS
+2. Connect the controller to the PS3 with the USB cable and press the PS
    button. It is now paired and works as controller 1.
 3. Unplug the cable and press the PS button: it connects over Bluetooth. From
    now on you only need the cable to charge.
@@ -134,15 +125,14 @@ would replace your other plugins.
 ### Step 6 (optional): PS2 games
 
 PS2 games run in the PS3's built-in PS2 emulator, where the plugin is not
-active. A small installer adds the DualSense to the emulator on your PS3;
-afterwards it behaves there exactly as in the XMB (Bluetooth, PS button,
-pairing and charging over the cable, rumble, LEDs, battery level, motion).
-Two separate projects add more to the PS2 emulator and work together with
-this patch: [PS3-PS2NetEMU-MCSlots](https://github.com/MrPrinceYL/PS3-PS2NetEMU-MCSlots)
+active. A small installer adds DualBridge to the emulator on your PS3;
+afterwards the controllers behave there exactly as in the XMB (Bluetooth, PS
+button, pairing and charging over the cable, rumble, LEDs, battery level,
+motion). Two separate projects add more to the PS2 emulator and work together
+with this patch: [PS3-PS2NetEMU-MCSlots](https://github.com/MrPrinceYL/PS3-PS2NetEMU-MCSlots)
 (**Assign Slots** in the PS menu: swap memory cards during the game) and
-[PS3-Headset-Output](https://github.com/MrPrinceYL/PS3-Headset-Output) (game
-sound in a USB headset). See "Together with the other PS2 emulator patches"
-below.
+[HeadsetRGB](https://github.com/MrPrinceYL/HeadsetRGB) (game sound in a USB
+headset). See "Together with the other PS2 emulator patches" below.
 
 1. Install [Python 3](https://www.python.org/downloads/) on the PC (free).
    In the first installer window, tick **"Add python.exe to PATH"**, then
@@ -154,25 +144,24 @@ below.
 4. Enter the PS3's IP address (step 1) and press Enter.
 5. Wait until it says `done: patched emulator installed and verified on the
    PS3`. This takes about a minute.
-6. Start a PS2 game and press the PS button on the DualSense. No restart
+6. Start a PS2 game and press the PS button on the controller. No restart
    needed.
 
 The installer first saves a copy of the original emulator on the PS3. To take
-the DualSense patch out again, double-click `restore_ps2_netemu.bat` (the
+the DualBridge patch out again, double-click `restore_ps2_netemu.bat` (the
 other PS2 emulator patches stay). More details and troubleshooting:
 [`ps2_netemu/README.txt`](ps2_netemu/README.txt).
 
 **Together with the other PS2 emulator patches:** the three PS2 emulator
-patches, [PS3-Dualsense](https://github.com/MrPrinceYL/PS3-Dualsense)
-(DualSense), [PS3-PS2NetEMU-MCSlots](https://github.com/MrPrinceYL/PS3-PS2NetEMU-MCSlots)
-("Assign Slots") and [PS3-Headset-Output](https://github.com/MrPrinceYL/PS3-Headset-Output)
+patches, [DualBridge](https://github.com/MrPrinceYL/DualBridge)
+(controllers), [PS3-PS2NetEMU-MCSlots](https://github.com/MrPrinceYL/PS3-PS2NetEMU-MCSlots)
+("Assign Slots") and [HeadsetRGB](https://github.com/MrPrinceYL/HeadsetRGB)
 (headset), work in any combination and in any order. Each installer keeps
 the other patches, and each patch can be updated or removed on its own. The
 PS menu always shows "Headset Volume", "Assign Slots", "Controller Settings".
-Use the latest release of each patch: they are kept compatible with each
-other. If an installer refuses, or another patch is gone after installing,
-one of them is an old release from before the patches could be combined:
-update it to its latest release and run its installer again.
+Use the latest release of each patch. If an installer refuses, or another
+patch is gone after installing, update all of them to their latest release
+and run their installers again.
 
 > [!NOTE]
 > scetool and the PS3 keys may not be redistributed, so they are not in the
@@ -212,8 +201,8 @@ that switched the console on with its PS button.
 The PS3 kernel (LV2) already has a generic HID gamepad driver
 (`HidGamepadMgr`) that takes the DualSense and the DualShock 4, but only with
 their 10-byte basic report: no PS button routing, no motion, no rumble, no
-pairing. The plugin loads three position-independent payloads into the kernel
-through Cobra (four with the DualShock 4 ones):
+pairing. The plugin loads four small position-independent payloads into the
+kernel through Cobra:
 
 - **`ds5k`**: hooks the driver's report, both read (game and system) and
   ioctl entries. Switches the
@@ -227,11 +216,11 @@ through Cobra (four with the DualShock 4 ones):
   BT-to-USB handover (the USB pad takes the BT pad's registration handle, as
   the kernel's DS3 driver does, so the port stays), and charge-only mode with
   wake on the PS button.
-- **`ds4k`** (experimental): the same as `ds5k` for the DualShock 4, on top
+- **`ds4k`**: the same as `ds5k` for the DualShock 4, on top
   of `ds5k`'s hooks: full report `0x11` over Bluetooth, report `0x01` over
   USB, output `0x11` / `0x05` for rumble and lightbar, charge-only mode and
   "Turn Off the Controller" on the cable.
-- **`ds4p`** (experimental): USB pairing of the DualShock 4 through the same
+- **`ds4p`**: USB pairing of the DualShock 4 through the same
   pairing manager (features `0x12` / `0x13`), with the DS4's own Bluetooth
   HID record (from its SDP record as documented on psdevwiki), and the
   BT-to-USB handover as `ds5p` does it for the DualSense.
@@ -241,8 +230,8 @@ the HID and Bluetooth stack, where neither the plugin nor the payloads run.
 The installer in `ps2_netemu/` patches the emulator file on your PS3 and adds
 **`nex`**, a port of `ds5k` and `ds5p` for the emulator: same report
 translation, rumble, LEDs, battery answer, pairing, cable handover and
-charge-only mode, the same for the DualSense Edge and the DualShock 4
-(experimental). It also adds the DualSense, the Edge and the DS4 to the
+charge-only mode, the same for the DualSense Edge and the DualShock 4.
+It also adds the DualSense, the Edge and the DS4 to the
 emulator's pad table as a DS3, so its PS menu asks for the battery level
 (the table's port order and DS3 LED data are kept intact behind it). The pairing is shared: a
 controller paired in the XMB works in PS2 games and the other way round.
@@ -265,7 +254,7 @@ the comments in [`src/kernel/`](src/kernel/).
 
 ## Credits
 
-- [domyno6773](https://github.com/domyno6773): DualSense-PS3 (DS45Pad), the base of this fork.
+- [domyno6773](https://github.com/domyno6773): [DualSense-PS3](https://github.com/domyno6773/DualSense-PS3) (DS45Pad), the project DualBridge started from.
 - [Dobridp](https://github.com/Dobridp): the original [DS45Pad](https://github.com/Dobridp/DS45Pad).
 - [OsirisX](https://github.com/OsirisX): [PS3xPAD](https://github.com/OsirisX/PS3xPAD).
 - [aldostools](https://github.com/aldostools): webMAN MOD; Cobra and PS3 homebrew documentation.
