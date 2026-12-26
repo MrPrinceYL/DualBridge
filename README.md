@@ -6,7 +6,7 @@
 [![Status](https://img.shields.io/badge/Status-Working_on_hardware-brightgreen.svg)]()
 [![Release](https://img.shields.io/github/v/release/MrPrinceYL/PS3-Dualsense)](https://github.com/MrPrinceYL/PS3-Dualsense/releases/latest)
 
-A PS3 plugin that makes the **PlayStation 5 DualSense** behave like a
+A PS3 plugin that makes the **PlayStation 5 DualSense (& PlayStation 4 DualShock)** behave like a
 **DualShock 3**: one controller, port 1, PS button, motion, rumble, battery
 level, pairing and charging over the USB cable, in the XMB, in PS3 games and
 in PS2 games. No virtual pad, no "reassign to port 7", no button
