@@ -2,7 +2,7 @@
 
 <img src="docs/images/dualbridge.jpg" alt="DualBridge" width="640">
 
-**PS5 DualSense and PS4 DualShock 4 controllers on the PS3, working like a DualShock 3.**
+**PS5 DualSense and PS4 DualShock controllers on the PS3, working like a DualShock 3.**
 
 [![Release](https://img.shields.io/github/v/release/MrPrinceYL/DualBridge?color=2FAF36)](https://github.com/MrPrinceYL/DualBridge/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/MrPrinceYL/DualBridge/total?color=2FAF36)](https://github.com/MrPrinceYL/DualBridge/releases)
