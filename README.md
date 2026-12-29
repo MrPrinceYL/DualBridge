@@ -24,10 +24,9 @@ USB cable. In the XMB, in PS3 games and in PS2 games. Connect up to
 
 > [!CAUTION]
 > DualBridge patches the PS3 kernel in memory while it runs. Tested on
-> CECH-2004B, **4.84 Rebug REX (CEX kernel), Cobra 8.1**, webMAN MOD. For
-> **4.93 CEX** every kernel address was checked against the firmware file on a
-> PC, but nobody has run it there yet. On another kernel (such as DEX) it does
-> nothing. Use at your own risk and keep a [recovery USB stick](#if-the-ps3-no-longer-starts-recovery) ready.
+> **4.84 Rebug REX** (Cobra 8.1) and **Evilnat 4.93** (Cobra 8.5), both CEX.
+> On another kernel (such as DEX) it does nothing. Use at your own risk and keep
+> a [recovery USB stick](#if-the-ps3-no-longer-starts-recovery) ready.
 
 ---
 
@@ -64,8 +63,8 @@ the XMB also works in PS2 games, and the other way round.
 
 You need:
 
-- A PS3 with a **CEX** firmware from 4.84 to 4.93 (tested: 4.84 Rebug REX),
-  **Cobra** and **webMAN MOD**
+- A PS3 with a **CEX** firmware from 4.84 to 4.93 (tested: 4.84 Rebug REX and
+  Evilnat 4.93), **Cobra** and **webMAN MOD**
   installed. webMAN MOD runs an FTP server, which is used to copy the files.
 - A Windows PC in the same network as the PS3 (cable or Wi-Fi).
 - The zip of the [latest release](https://github.com/MrPrinceYL/DualBridge/releases/latest),

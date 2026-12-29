@@ -395,6 +395,8 @@ all three projects' PITFALLS.md: change it in all three together.
 
 ## 8. History of user-visible breakage (most recent first)
 
+- 2026-12-29: plugin confirmed on Evilnat 4.93 (Cobra 8.5).
+
 - v3.2.2 (2026-12-29): PS2 games crashed (freeze, reboot) on the first
   rumble with a DualSense (issue #18 upstream, DualBridge #1, Evilnat 4.93
   and 4.84 Rebug): `nex_ioctl` wrote the log from the pad polling thread
