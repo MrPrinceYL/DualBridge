@@ -215,8 +215,12 @@ nur wenn die vtable `0x356EA8` noch die 4.84-Originale enthält. Ersetzt die Slo
   adressiert. Zusätzliche Einträge überschrieben sie (DualSense im Spiel
   verbunden landete auf Player 2); seit v3.2.0 liegen beide Blöcke hinter den
   Einträgen (+0xE4/+0x100) und die fünf Lesebefehle zeigen dorthin.
-- Kein PS2-Spiel mit Vibration zur Hand: getestet mit einer temporären
-  Tastenkombination über denselben Ausgabeweg (BT und Kabel), danach entfernt.
+- Vibration: bis v3.2.1 nur mit einer temporären Tastenkombination getestet,
+  nie über ein Spiel. Das erste Rumble eines Spiels (ioctl 0xB) ließ den
+  Emulator abstürzen: `nex_ioctl` schrieb dabei ins Log, aus dem Thread, der
+  die Pads abfragt; ein Dateizugriff dort friert die Konsole ein (Issue #18,
+  DualBridge #1). Seit v3.2.2 schreibt nur `nex_report` ins Log; auf der
+  Konsole mit einem PS2-Spiel getestet: Vibration, kein Absturz.
 
 ## Aufwecken per PS-Taste (v3.1.7)
 

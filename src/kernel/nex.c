@@ -468,6 +468,7 @@ struct ctx {
 	u32 n_long, n_send, n_batt, pad;
 	u64 wake_dev;
 	u8 ioseen[32];
+	u32 io_pend[4];     /* EV_IOCTL entries, written from the report path */
 };
 
 static inline s16 le16(const volatile u8 *p)
@@ -793,13 +794,18 @@ long nex_report(u64 dev, u64 buf, u64 len, u64 flag)
 	struct slot *s;
 	struct bdinfo *bi;
 	u64 now;
-	int ext;
+	int ext, i;
 
 	if (flag || !buf || len < 10 || !dev_pad(dev) || !(c = ctx_get(0)))
 		return pass(dev, buf, len, flag);
 	s = slot_of(c, dev);
 	s->ds4 = (u8)is_ds4(U16(dev, DEV_PID));
 	now = timebase();
+	for (i = 0; i < 4; i++)              /* ioctls first seen (nex_ioctl) */
+		if (c->io_pend[i]) {
+			nex_log(EV_IOCTL, c->io_pend[i] & 0x7FFFFFFF, 0);
+			c->io_pend[i] = 0;
+		}
 	if (B8(dev, DEV_RUMBLE)) {           /* ioctl 0xB stored a request */
 		B8(dev, DEV_RUMBLE) = 0;
 		s->small = B8(dev, DEV_MOTORS);
@@ -1058,7 +1064,14 @@ long nex_ioctl(u64 dev, u64 cmd, u64 a, u64 b, u64 cc)
 	}
 	if (c && !(c->ioseen[(u8)cmd >> 3] & (1 << (cmd & 7)))) {
 		c->ioseen[(u8)cmd >> 3] |= (u8)(1 << (cmd & 7));
-		nex_log(EV_IOCTL, (u32)(u8)cmd << 16 | (u16)r, 0);
+		/* not nex_log here: the rumble ioctl (0xB) comes from the
+		 * emulator's pad polling thread, and a file write there kills
+		 * the emulator (issue #18). The report path writes it. */
+		for (i = 0; i < 4; i++)
+			if (!c->io_pend[i]) {
+				c->io_pend[i] = 1U << 31 | (u32)(u8)cmd << 16 | (u16)r;
+				break;
+			}
 	}
 	return r;
 }

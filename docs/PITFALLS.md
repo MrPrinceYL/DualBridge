@@ -235,6 +235,19 @@ Fix in v3.1.7 (tested on the whole checklist, 2026-12-23):
   delete it, the emulator cannot create it) and switches, not guesses.
 - **Emulator timers are stubs** (`FUN_B8D90..B8DC8` return 0). Anything
   timer-driven in ds5p has to run from the report path in nex.
+- **No `nex_log` (no file access) on the game's pad path.** The rumble ioctl
+  0xB comes from the emulator's pad polling (SIO2 cmd 0x42 handler at
+  `0x127B70` -> `FUN_B9D2C` -> `FUN_BB2F0` -> `FUN_D09FC` -> class ioctl
+  `FUN_CD78C` -> device vtable +0x50 = `nex_ioctl`). A UFS open/write there
+  kills the emulator (freeze, console reboot; the emulator then resets its
+  settings: memory cards unassigned, vibration off). Until v3.2.1
+  `nex_ioctl` logged the first ioctl 0xB itself: every PS2 game crashed on
+  its first rumble (issue #18, DualBridge #1). Proven with observation
+  builds: with a log write there the entry never reached the file and the
+  console froze; with the entry kept in RAM and written from `nex_report`,
+  rumble works and nothing crashes. Rumble was only ever tested with a key
+  combination inside nex before, never through a game. Log from
+  `nex_report` (its thread writes fine), queue anything else in `ctx`.
 - The emulator sees only pads from `ps2bootparam.dat` (VSH) plus the records
   the patch appends from `ds5pads.bin`. Wrong or stale key there = no BT in
   PS2 games, while the XMB works. The key handling (section 2) is the most
@@ -381,6 +394,12 @@ all three projects' PITFALLS.md: change it in all three together.
   first state is never logged: log it explicitly when it matters).
 
 ## 8. History of user-visible breakage (most recent first)
+
+- v3.2.2 (2026-12-29): PS2 games crashed (freeze, reboot) on the first
+  rumble with a DualSense (issue #18 upstream, DualBridge #1, Evilnat 4.93
+  and 4.84 Rebug): `nex_ioctl` wrote the log from the pad polling thread
+  (section 5). The entry is queued and written from `nex_report`. Only
+  `nex.bin` changed.
 
 - 2026-12-26: renamed to DualBridge (GitHub `MrPrinceYL/DualBridge`; the old
   `PS3-Dualsense` URLs redirect). Only texts changed: the plugin folder
