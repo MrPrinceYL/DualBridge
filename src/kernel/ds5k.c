@@ -498,7 +498,7 @@ long payload_entry(u64 base, u64 *stubs)
 		c->acc_div = 72;
 	if (!c->gyro_div)
 		c->gyro_div = 12;
-	c->sign = 0xB;                       /* negate X, Y, G */
+	c->sign = 0xF;                       /* negate X, Y, Z, G */
 	if (!c->rumble_small)
 		c->rumble_small = 0xC0;
 	c->rx_ok = enlarge_rx(c);

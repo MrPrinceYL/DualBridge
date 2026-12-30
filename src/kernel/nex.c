@@ -1249,10 +1249,10 @@ static long pad_extras(u64 dev, u64 buf, u64 size, long r)
 		U16(buf, 36) = s->l2;
 		U16(buf, 38) = s->r2;
 	}
-	if (r >= 0x30 && size >= 0x30) {     /* DS3 axes as ds5k (sign 0xB, 72, 12) */
+	if (r >= 0x30 && size >= 0x30) {     /* DS3 axes as ds5k (sign 0xF, 72, 12) */
 		U16(buf, 40) = sensor(s->acc[0], 72, 1);
 		U16(buf, 42) = sensor(s->acc[1], 72, 1);
-		U16(buf, 44) = sensor(s->acc[2], 72, 0);
+		U16(buf, 44) = sensor(s->acc[2], 72, 1);
 		U16(buf, 46) = sensor(s->gyro[1], 12, 1);
 	}
 	return r;
